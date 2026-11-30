@@ -14,7 +14,7 @@
 
 **[Overview](#overview)** ·
 **[Question](#research-question)** ·
-**[Conditions](#the-four-conditions)** ·
+**[Conditions](#the-six-conditions)** ·
 **[How a run works](#how-a-run-works)** ·
 **[Scenarios](#scenarios)** ·
 **[File formats](#file-formats)** ·
@@ -52,7 +52,7 @@
 
 - Only the dedicated verifier with a calculator helped: it caught every real error, and removing the calculator (`weakened`) erased the gain. Sign test for `dedicated` vs `none`: p = 0.031, **0.156 after Holm adjustment** over the five comparisons with `none`.
 - Under the original grading `dedicated` is 97.9% (+9.4 pts, +3.1 to +17.7); the fix changed only two of its runs.
-- Every verifier caught 94–100% of the 17 seeded errors, which were easier than the advisor's own compounding-arithmetic slips.
+- Every verifier caught 94–100% of the 17 seeded errors, which were easier than the advisor's own compounding-arithmetic slips. A hand check of the right-reason decisions agreed with the automatic rule on 77 of 83; by hand, `cross_family` named the planted error in only 12 of its 16 catches, the Gemini verifiers in all of theirs (`results/audit/` on `study-results`).
 - **Follow-up on new tasks** (Nov 25, $3.20, reported separately): 14 variants outside the main set × 3 runs. Same pattern: `dedicated` 97.6% (41/42) vs 85.7% for `none`, flagging 6 of 6 wrong drafts and fixing 5; `self` and `weakened` changed nothing, and no verifier flagged a correct draft. The errors came from only two tasks (T04-v002, T06-v002), so this repeats the direction, not the significance.
 - Full tables: `results/report_regraded/` (main study) and `extension/` (follow-up) on the `study-results` branch; interactive view: [`dashboard/`](dashboard/README.md).
 
@@ -74,7 +74,9 @@ LLM agents can draft financial advice in seconds, and they sound just as confide
 > [!IMPORTANT]
 > `src/advisory/checker.py` and the scenario answer keys are for the scorer only. Keep them out of every prompt and every agent code path, so no agent can see what it is graded on.
 
-## The four conditions
+## The six conditions
+
+Four verification strategies, plus two ablations of the dedicated verifier (below).
 
 |     | Condition   | Who verifies              | What happens                                                                 |
 |:---:|-------------|---------------------------|------------------------------------------------------------------------------|
@@ -368,7 +370,7 @@ python scripts/analyze.py --results extension/results/results.jsonl --out result
 
 ## Report outputs
 
-`python scripts/analyze.py` writes tables and figures under `results/report/` from `results/results.jsonl` (optional seeded review JSON under `results/seeded/`):
+`python scripts/analyze.py` writes tables and figures under `results/report/` from `results/results.jsonl`. The seeded tables (`seeded.*`, `right_reason*`) come from `results/seeded/` inside this checkout, whatever `--results` points to, and are skipped when that folder is missing:
 
 | Output | What it shows |
 |---|---|
