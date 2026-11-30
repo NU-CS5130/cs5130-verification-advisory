@@ -901,7 +901,7 @@ def follow_up(rows: list[dict], seed: int = 0) -> dict:
         conditions[c] = entry
     return {"available": True, "tasks": tasks, "n_tasks": len(tasks), "repeats": repeats,
             "wrong_draft_tasks": wrong_tasks, "conditions": conditions,
-            "note": "A follow-up on tasks outside the main study, with the same advisor and settings. "
+            "note": "Exploratory follow-up on tasks outside the main study, with the same advisor and settings. "
                     "It is reported separately and not pooled with the main results."}
 
 

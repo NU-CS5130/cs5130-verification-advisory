@@ -436,3 +436,13 @@ def test_follow_up_is_absent_by_default_and_never_pooled(built, tmp_path):
     assert ded["vs_none"]["delta"] == pytest.approx(0.5)
     # the main study's numbers are unchanged by the follow-up
     assert json.loads((out / "summary.json").read_text())["conditions"] == built["load"]("summary.json")["conditions"]
+
+
+def test_cli_finds_the_follow_up_in_the_study_results_layout(built, tmp_path):
+    follow = tmp_path / "extension" / "results" / "results.jsonl"  # next to results/, as study-results has it
+    follow.parent.mkdir(parents=True)
+    follow.write_text(json.dumps(_row("T02-v001", "none", 1, True, True, "unchecked")) + "\n")
+    out = tmp_path / "out5"
+    assert build_data.main(["--results", str(tmp_path / "results"), "--out", str(out), "--tasks-file", str(tmp_path / "tasks.txt"),
+                     "--repeats", str(REPEATS)]) == 0
+    assert json.loads((out / "follow_up.json").read_text())["available"] is True

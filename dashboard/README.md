@@ -125,6 +125,7 @@ The replay's "Final accuracy" counts every replayed run, human-review runs inclu
 ## Follow-up experiment
 
 If `results/extension/results.jsonl` exists (the follow-up on 14 new tasks, from `extension/` on the
-`study-results` branch), `build_data.py` writes `follow_up.json` and the page shows a "Follow-up on new tasks"
+`study-results` branch), or `extension/results/results.jsonl` next to `results/` (the layout `git archive origin/study-results results extension | tar -x`
+gives), `build_data.py` writes `follow_up.json` and the page shows an exploratory "Follow-up on new tasks"
 card under "Settings compared". It is summarised on its own and never pooled with the main study. Pass
 `--follow-up path/to/results.jsonl` to use another file; without one the card is hidden.

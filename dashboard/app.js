@@ -600,7 +600,7 @@
     if (!fu || !fu.available) { box.hidden = true; return; }
     box.hidden = false;
     document.getElementById("followup-sub").textContent =
-      `${fu.n_tasks} tasks outside the main study × ${fu.repeats} runs, same advisor and settings. Reported on its own, not pooled with the results above.`;
+      `Exploratory: ${fu.n_tasks} tasks outside the main study × ${fu.repeats} runs, same advisor and settings. Reported on its own, not pooled with the results above and not one of the five planned comparisons.`;
     const order = ORDER.filter((c) => fu.conditions[c]);
     const rows = order.map((c) => {
       const d = fu.conditions[c], ts = d.task_success;
