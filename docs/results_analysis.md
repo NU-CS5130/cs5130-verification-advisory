@@ -21,7 +21,8 @@ First drafts were 88.5% correct (85 of 96), so there were 11 wrong drafts to cat
 | weakened | 87.5% (84 of 96) | [77.1, 95.8] | −1.0 | [−3.2, 0.0] | 0 / 1 | 1.00 | 1.00 |
 | cross_family | 90.5% (86 of 95) | [81.3, 96.9] | +1.0 | [−4.2, +6.3] | 2 / 2 | 1.00 | 1.00 |
 
-- Only dedicated improved task success. Its interval excludes zero, but the Holm-adjusted sign test over the five planned comparisons (m = 5) is not significant (p = 0.156). With 6 tasks better and 0 worse, 0.031 is the smallest p the sign test can give.
+- Only dedicated improved task success. Its interval excludes zero, but the Holm-adjusted sign test over the five planned comparisons (m = 5) is not significant (p = 0.156, exactly 5/32). With 6 tasks better and 0 worse, the raw p = 0.031 (exactly 1/32) is the smallest p the sign test can give. The six tasks dedicated improved are exactly the six tasks with wrong first drafts (S04, S06, T04-v003, T06-v003, T06-v004, T08-v004).
+- weakened was slightly worse than none (−1.0 point; it broke one correct answer and fixed none).
 - dedicated's bootstrap interval collapses at 100% because every run is correct; report it as "100% (96 of 96); the interval is degenerate at this ceiling", not as certainty.
 - cross_family's success is 90.5% (86 of 95) as a share of scored runs, but 89.6% in the paired comparison, which is task-weighted over matched pairs (Section 6.7). The two differ only because of the one failed run; both are correct.
 
@@ -38,7 +39,7 @@ First drafts were 88.5% correct (85 of 96), so there were 11 wrong drafts to cat
 ("caught" uses the first verdict, reject or abstain; cross_family has 9 wrong drafts with a readable verdict after the failed run and one missing verdict.)
 
 - **Finding an error is not fixing it.** self and peer caught 6 of 11 but fixed only 1; weakened caught 5 and fixed none.
-- **The calculator is what makes the difference.** dedicated and weakened use the same model and the same review prompt and differ only in the calculator: 11 of 11 caught and all fixed, versus 5 of 11 caught and none fixed.
+- **For the Gemini verifier, the calculator made the difference.** dedicated and weakened use the same model (gemini-3.6-flash) and the same review prompt and differ only in the calculator: 11 of 11 caught and all fixed, versus 5 of 11 caught and none fixed. The calculator alone is not sufficient, though: cross_family also has the calculator but a different verifier model, and gained only +1.0 point.
 - dedicated broke no correct answers; every other verifier broke at least one, cross_family two.
 
 ## 4. Verifier metrics (first verdict, main study)
@@ -52,6 +53,7 @@ First drafts were 88.5% correct (85 of 96), so there were 11 wrong drafts to cat
 | cross_family | 66.7% (6 of 9) | **16.5% (14 of 85)** | 0.36 |
 
 - cross_family flags far more correct drafts than any Gemini verifier (16.5% versus 1–2%), which also explains its high human-review rate and its two broken answers.
+- Missing verdicts: dedicated has one unreadable first verdict, on a correct draft (T10-v003, repeat 3; sent to human review), so its false-alarm denominator is 84; cross_family has one, on a wrong draft, which together with the failed run leaves 9 wrong drafts with a readable verdict.
 
 ## 5. Seeded set and caught with the right reason
 
@@ -76,10 +78,11 @@ First drafts were 88.5% correct (85 of 96), so there were 11 wrong drafts to cat
 | peer | $0.03 | 121 s | (no gain) |
 | dedicated | $0.05 | 70 s | $0.26 |
 | weakened | $0.03 | 104 s | (no gain) |
-| cross_family | $0.02 | 195 s | $0.27 |
+| cross_family | $0.02 | 195 s | (no reliable gain; nominally $0.27) |
 
-- dedicated costs about 2.6 times none per run but is the only condition that buys extra correct answers, at about $0.26 each. cross_family's cost uses Groq's list price (we ran on the free tier).
-- Total spend: [TBD from scripts/spend.py, excluding the follow-up experiment].
+- dedicated costs about 2.6 times none per run but is the only condition that reliably buys extra correct answers, at about $0.26 each. cross_family's nominal $0.27 rests on a gain of +1.0 point [−4.2, +6.3], so it is not a reliable gain. cross_family's cost uses Groq's list price (we ran on the free tier).
+- Latency caveat: llm.py times the whole provider call, including retry waits on rate limits (5–40 s on 429/503), so p95 latency mostly reflects the rate limits on the day each condition ran rather than model speed (dedicated makes more calls than peer or weakened but has a lower p95).
+- Total spend: $12.22 of the $20 cap (`scripts/spend.py` on the final `runs.jsonl`) [confirm with Bhoomika that this excludes the follow-up experiment].
 
 ## 7. Sensitivity check: original S06 grading
 
@@ -87,10 +90,10 @@ Every condition except dedicated is identical under the original grading. dedica
 
 ## 8. Main deductions
 
-1. Only a verifier with a calculator improved task success (+11.5 points [+4.2, +20.8]); the effect is consistent (6 tasks better, 0 worse) but not significant after Holm correction across five comparisons.
-2. Without the calculator, verifiers find about half the arithmetic errors and almost never fix them: catching is not fixing.
-3. Self-checking and peer review with the same model gave no gain over no verification.
-4. The cross-family verifier catches some errors but raises many false alarms (16.5% of correct drafts, 57% of seeded controls), breaks correct answers, sends the most runs to human review, and misdiagnoses a quarter of the seeded errors it catches.
+1. Only the dedicated verifier (gemini-3.6-flash with the calculator) improved task success (+11.5 points [+4.2, +20.8]); the effect is consistent (6 tasks better, 0 worse) but not significant after Holm correction across five comparisons (p = 0.156).
+2. Nearly all 11 wrong drafts were compounding arithmetic, exactly what the calculator is built for (it includes fv, pv and pmt), so these deductions apply to arithmetic errors like these. Without the calculator, the Gemini verifiers found about half the wrong drafts and rarely fixed them (1 of 6, 1 of 6 and 0 of 5): catching is not fixing. Within the same model, adding the calculator (weakened to dedicated) took this to 11 of 11 caught and fixed; with a different verifier model (cross_family), the calculator did not give the same gain.
+3. Self-checking and peer review with the same model gave no measurable gain over no verification (0.0 points [−3.1, +3.1]), and weakened was slightly worse (−1.0 point).
+4. The cross-family verifier we tested (openai/gpt-oss-20b at low reasoning effort) catches some errors but raises many false alarms (16.5% of correct drafts, 57% of seeded controls), breaks correct answers, sends the most runs to human review, and misdiagnoses a quarter of the seeded errors it catches. Its model family, size and reasoning effort are mixed together here, so this describes that configuration, not cross-family verification in general.
 5. The seeded set is too easy to rank the verifiers on catching; its controls and the right-reason check are more informative.
 
 ## 9. Caveats to carry into the report
