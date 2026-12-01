@@ -82,7 +82,7 @@ First drafts were 88.5% correct (85 of 96), so there were 11 wrong drafts to cat
 
 - dedicated costs about 2.6 times none per run but is the only condition that reliably buys extra correct answers, at about $0.26 each. cross_family's nominal $0.27 rests on a gain of +1.0 point [−4.2, +6.3], so it is not a reliable gain. cross_family's cost uses Groq's list price (we ran on the free tier).
 - Latency caveat: llm.py times the whole provider call, including retry waits on rate limits (5–40 s on 429/503), so p95 latency mostly reflects the rate limits on the day each condition ran rather than model speed (dedicated makes more calls than peer or weakened but has a lower p95).
-- Total spend: $12.22 of the $20 cap (`scripts/spend.py` on the final `runs.jsonl`) [confirm with Bhoomika that this excludes the follow-up experiment].
+- Total spend: $12.22 of the $20 cap (`scripts/spend.py` on the final `runs.jsonl`), excluding the exploratory follow-up, which cost a further $3.20 ($15.42 in total).
 
 ## 7. Sensitivity check: original S06 grading
 
@@ -102,3 +102,4 @@ Every condition except dedicated is identical under the original grading. dedica
 - The S06 grading correction was made after seeing results; it is applied identically to all six settings and reported with the original grading as a sensitivity check.
 - Right-reason matching is a heuristic; the hand check above is its validation.
 - The follow-up experiment on the 14 unused variants (#67) is separate and exploratory; none of its runs are in these numbers.
+- The exploratory follow-up (#67, extension/ on study-results) points the same way as deductions 1–3. On 14 new tasks, the dedicated verifier flagged 6 of 6 wrong drafts and fixed 5 (task success 97.6% vs 85.7% with no verification), while self and weakened fixed none. Because the errors were on only two tasks, this supports the direction of the main result, not its significance.
