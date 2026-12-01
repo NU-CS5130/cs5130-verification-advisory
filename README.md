@@ -54,6 +54,7 @@
 - Under the original grading `dedicated` is 97.9% (+9.4 pts, +3.1 to +17.7); the fix changed only two of its runs.
 - Every verifier caught 94–100% of the 17 seeded errors, which were easier than the advisor's own compounding-arithmetic slips. A hand check of the right-reason decisions agreed with the automatic rule on 77 of 83; by hand, `cross_family` named the planted error in only 12 of its 16 catches, the Gemini verifiers in all of theirs (`results/audit/` on `study-results`).
 - **Follow-up on new tasks** (Nov 25, $3.20, reported separately): 14 variants outside the main set × 3 runs. Same pattern: `dedicated` 97.6% (41/42) vs 85.7% for `none`, flagging 6 of 6 wrong drafts and fixing 5; `self` and `weakened` changed nothing, and no verifier flagged a correct draft. The errors came from only two tasks (T04-v002, T06-v002), so this repeats the direction, not the significance.
+- **Final report:** [`docs/CS5130_finalreport.pdf`](docs/CS5130_finalreport.pdf) (4 pages).
 - Full tables: `results/report_regraded/` (main study) and `extension/` (follow-up) on the `study-results` branch; interactive view: [`dashboard/`](dashboard/README.md).
 
 ## Research question
@@ -322,7 +323,7 @@ data/scripts/     scenario toolkit that generated and validated the variants
 data/evaluation/  checks, ground truth and metric mapping (scorer only, never given to agents)
 data/injected/    answers with known injected errors, plus correct controls
 results/          runs.jsonl (every model call), results.jsonl (one row per run), results_regraded.jsonl, drafts/, answers/, seeded/, report*/ (gitignored on main; backed up on study-results)
-docs/             proposal.pdf, topic_selection.pdf, CS5130_progress_report.pdf, pilot write-up, study_design.svg/.png (report diagram)
+docs/             CS5130_finalreport.pdf (final report), proposal.pdf, topic_selection.pdf, CS5130_progress_report.pdf, pilot write-up, study_design.svg/.png (report diagram)
 assets/           README images and animations
 pyproject.toml    package metadata and dependencies (pip install -e ".[dev]")
 .env.example      template for your local .env (API keys)
