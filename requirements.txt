@@ -1,0 +1,21 @@
+# Pinned versions the study was run and tested with (Python 3.13).
+#   python -m venv .venv && source .venv/bin/activate
+#   pip install -r requirements.txt
+# Installs the advisory package itself (the -e . line), its dependencies, pytest,
+# and the Streamlit dashboard's extras. pyproject.toml keeps the looser ranges.
+pydantic==2.14.1
+numpy==2.5.4
+numpy-financial==1.1.0
+pandas==3.0.6
+scikit-learn==1.9.1
+scipy==1.18.1
+matplotlib==3.11.2
+google-genai==3.0.0
+python-dotenv==1.2.4
+jsonschema==4.26.0
+pytest==9.1.1
+streamlit==1.67.0
+altair==6.3.0
+websockets==17.4
+Pillow==13.0.0
+-e .

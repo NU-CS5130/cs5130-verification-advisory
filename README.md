@@ -11,6 +11,10 @@
 ![Schemas](https://img.shields.io/badge/schemas-Pydantic-E92063?logo=pydantic&logoColor=white)
 ![Course](https://img.shields.io/badge/CS%205130-Northeastern%20University-C8102E)
 ![Theme](https://img.shields.io/badge/Theme%206-Agentic%20Systems-15233D)
+[![Reproduce](https://github.com/bhoomi02-ai/cs5130-verification-advisory/actions/workflows/reproduce.yml/badge.svg)](https://github.com/bhoomi02-ai/cs5130-verification-advisory/actions/workflows/reproduce.yml)
+
+**[Live dashboard](https://bhoomi02-ai.github.io/cs5130-verification-advisory/)** · **[Final report](docs/CS5130_finalreport.pdf)**
+
 
 **[Overview](#overview)** ·
 **[Question](#research-question)** ·
@@ -22,6 +26,7 @@
 **[Models](#models)** ·
 **[Architecture](#architecture-tools-and-flow)** ·
 **[Quickstart](#quickstart)** ·
+**[Reproduce](#reproduce-the-results-one-command)** ·
 **[Glossary](#glossary)** ·
 **[Team](#team)**
 
@@ -55,7 +60,7 @@
 - Every verifier caught 94–100% of the 17 seeded errors, which were easier than the advisor's own compounding-arithmetic slips. A hand check of the right-reason decisions agreed with the automatic rule on 77 of 83; by hand, `cross_family` named the planted error in only 12 of its 16 catches, the Gemini verifiers in all of theirs (`results/audit/` on `study-results`).
 - **Follow-up on new tasks** (Nov 25, $3.20, reported separately): 14 variants outside the main set × 3 runs. Same pattern: `dedicated` 97.6% (41/42) vs 85.7% for `none`, flagging 6 of 6 wrong drafts and fixing 5; `self` and `weakened` changed nothing, and no verifier flagged a correct draft. The errors came from only two tasks (T04-v002, T06-v002), so this repeats the direction, not the significance.
 - **Final report:** [`docs/CS5130_finalreport.pdf`](docs/CS5130_finalreport.pdf) (4 pages).
-- Full tables: `results/report_regraded/` (main study) and `extension/` (follow-up) on the `study-results` branch; interactive view: [`dashboard/`](dashboard/README.md).
+- Full tables: `results/report_regraded/` (main study) and `extension/` (follow-up) on the `study-results` branch; interactive view: the **[live dashboard](https://bhoomi02-ai.github.io/cs5130-verification-advisory/)** (rebuilt from the saved results on every push to `main`; how to run it locally: [`dashboard/`](dashboard/README.md)).
 
 ## Research question
 
@@ -314,6 +319,8 @@ scripts/
   regrade_results.py   re-grade saved answers into results/results_regraded.jsonl
   analyze.py        build the report from a results file
   dashboard.py      Streamlit dashboard of the results (pip install -e ".[dashboard]")
+  reproduce.sh      one command: fetch the saved results, check, regrade, analyze, build the dashboard data
+  docker-entrypoint.sh  Docker entry point (reproduce, dashboard, or any command)
 dashboard/        static web dashboard (d3): build_data.py, index.html, replay, clip export
 tests/            pytest suite
 data/scenarios/   scenario files (S01–S10 and their variants), given to agents
@@ -326,6 +333,9 @@ results/          runs.jsonl (every model call), results.jsonl (one row per run)
 docs/             CS5130_finalreport.pdf (final report), proposal.pdf, topic_selection.pdf, CS5130_progress_report.pdf, pilot write-up, study_design.svg/.png (report diagram)
 assets/           README images and animations
 pyproject.toml    package metadata and dependencies (pip install -e ".[dev]")
+requirements.txt  pinned versions the study ran with (pip install -r requirements.txt)
+Dockerfile        clean environment that reproduces the results (see Reproduce)
+.github/workflows/reproduce.yml  CI: tests, reproduce, Docker; publishes the dashboard to GitHub Pages
 .env.example      template for your local .env (API keys)
 .gitignore        keeps .env, caches and local files out of git
 ```
@@ -337,7 +347,7 @@ git clone https://github.com/bhoomi02-ai/cs5130-verification-advisory.git
 cd cs5130-verification-advisory
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -r requirements.txt   # pinned versions we ran with; or: pip install -e ".[dev]"
 cp .env.example .env   # make your own copy, then edit .env (not .env.example)
 pytest
 ```
@@ -359,14 +369,36 @@ python scripts/spend.py                                   # spend so far against
 # Makes PAID calls: run only on the paid-run machine. This is one condition of the main study.
 python scripts/run_condition.py --condition none --model gemini-3.6-flash \
     --tasks-file data/study_tasks.txt --repeats 3
+```
 
-# Reproduce the reported numbers from the saved results (no model calls):
-git fetch origin study-results && git archive origin/study-results results extension | tar -x
-python scripts/check_study_data.py                        # completeness check
-python scripts/regrade_results.py                         # results/results_regraded.jsonl (S06 fix)
-python scripts/analyze.py --results results/results_regraded.jsonl --out results/report_regraded
-python scripts/analyze.py --results results/results.jsonl --out results/report_original  # sensitivity check
-python scripts/analyze.py --results extension/results/results.jsonl --out results/report_follow_up  # follow-up
+## Reproduce the results (one command)
+
+Every reported number can be rebuilt from the saved runs, with no API keys and no model calls:
+
+```bash
+pip install -r requirements.txt     # once, inside the venv from the Quickstart
+bash scripts/reproduce.sh
+```
+
+The script:
+- fetches the saved runs from the `study-results` branch into `results/` and `extension/` (both gitignored on `main`);
+- checks every task × condition × run is present once (`check_study_data.py`);
+- re-applies the S06 scoring fix (`regrade_results.py`) and stops if the result differs from the saved `results_regraded.jsonl`;
+- writes the report tables and figures (`analyze.py`):
+  - `results/report_regraded/`: main result (corrected grading);
+  - `results/report_original/`: sensitivity check (original grading);
+  - `results/report_follow_up/`: the follow-up on new tasks;
+- builds the web dashboard's data; view it with `python -m http.server 8000 -d dashboard`.
+
+It takes about a minute. The same script runs on every push and pull request in GitHub Actions ([`reproduce.yml`](.github/workflows/reproduce.yml)), which also publishes the [live dashboard](https://bhoomi02-ai.github.io/cs5130-verification-advisory/).
+
+**With Docker** (no local Python needed; the image pins Python 3.13 and `requirements.txt`):
+
+```bash
+docker build -t advisory .
+docker run --rm -v "$PWD/out:/app/results" advisory   # reproduce; reports land in ./out
+docker run --rm -p 8000:8000 advisory dashboard       # reproduce, then serve the dashboard at http://127.0.0.1:8000
+docker run --rm advisory pytest                       # test suite
 ```
 
 ## Report outputs
@@ -391,7 +423,7 @@ python scripts/analyze.py --results extension/results/results.jsonl --out result
 | `cost_vs_success.png` | Mean cost per run vs task success |
 | `right_reason.png` | Stacked right-reason decisions on flagged seeded errors (when seeded present) |
 
-**Web dashboard** (`dashboard/`, for presenting): a static d3 page with a replay of the runs, the comparisons, the verifier and seeded-error views, cost, and every run. It reads only JSON derived from `results/` and never calls a model. Details in [`dashboard/README.md`](dashboard/README.md).
+**Web dashboard** (`dashboard/`, for presenting): a static d3 page with a replay of the runs, the comparisons, the verifier and seeded-error views, cost, and every run. It reads only JSON derived from `results/` and never calls a model. Details in [`dashboard/README.md`](dashboard/README.md). Hosted copy: **https://bhoomi02-ai.github.io/cs5130-verification-advisory/**; locally, `bash scripts/reproduce.sh` builds the data, or step by step:
 
 ```bash
 python dashboard/build_data.py --results-file results/results_regraded.jsonl \
