@@ -1,0 +1,56 @@
+# Checks on every push and PR that the results can be rebuilt from the saved data, and
+# publishes the dashboard to GitHub Pages from main. No API keys, no model calls.
+name: Reproduce and publish dashboard
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+      - run: bash scripts/reproduce.sh
+        env:
+          MPLBACKEND: Agg
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dashboard
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build -t advisory .
+      - run: docker run --rm advisory pytest -q
+      - run: docker run --rm advisory
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [reproduce, docker]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

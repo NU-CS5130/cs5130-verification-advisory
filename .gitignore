@@ -29,3 +29,6 @@ results/results_regraded.jsonl
 
 # Web dashboard data: derived from results/, regenerate with python dashboard/build_data.py
 dashboard/data/
+
+# Follow-up results extracted from study-results (scripts/reproduce.sh)
+/extension/
